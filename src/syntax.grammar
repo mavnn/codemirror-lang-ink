@@ -66,9 +66,9 @@ nonGlueLine { ~opening !content (content+ (Tag* | Glue?) Divert?) }
 tagLine { ~opening !content Tag+ Glue? Divert? }
 divertLine { ~opening !content Divert }
 ContentLine[group="Text",@dynamicPrecedence=-1] { glueLine | nonGlueLine | tagLine | divertLine }
-AuthorWarning[group="Comment"] { ~opening !keyword todo notEol+ eol }
-todo[@dynamicPrecedence=1] { @extend<contentWord, "TODO:"> }
-Include { ~opening !keyword opener<"INCLUDE"> notEol+ eol }
+AuthorWarning[group="Comment"] { ~opening !keyword todo notEol+ }
+todo[@dynamicPrecedence=1] { @extend<contentWord, "TODO"> | @extend<contentWord, "TODO:"> }
+Include[group="Keyword"] { ~opening !keyword opener<"INCLUDE"> notEol+ LineComment? }
 openBracketedChoiceName[@dynamicPrecedence=1] { !parens @extend<choiceContentWord, "("> }
 openBracketedGatherName[@dynamicPrecedence=1] { !parens @extend<contentWord, "("> }
 openWeaveBracket[@dynamicPrecedence=1] { !parens @extend<choiceContentWord, "["> }
@@ -273,7 +273,7 @@ expression {
     literal
 }
 
-ExpressionDivertTarget { "->" DivertTarget }
+ExpressionDivertTarget[group="Operator"] { "->" DivertTarget }
 List[group="Operator"] { !list "(" commaSep<ListMember> ")" } 
 Stack[group="Operator"] { !list "[" commaSep<expression> "]" }
 FunctionCall[group="Operator"] { !functionCall Name "(" commaSep<expression> ")" }
@@ -330,7 +330,12 @@ Path {
   @else commentContent
 }
 
-LineComment[group="Comment"] { lineCommentStart notEol* eol }
+@local tokens {
+  lineCommentEnd { eol }
+  @else lineCommentContent
+}
+
+@skip {} { LineComment[group="Comment"] { lineCommentStart lineCommentContent? lineCommentEnd } }
 
 commaSep<content> {
   (content ("," content)*)?
@@ -375,7 +380,7 @@ endOfLine { LineComment | eol }
 
   openTagContent { ![\n\r#{] }
 
-  int { @digit+ }
+  int { "-"? @digit+ }
   float { @digit+ "." @digit* }
 
   identifierChar { (identifierStartChar | @digit | "_") }
@@ -411,4 +416,6 @@ endOfLine { LineComment | eol }
   @precedence { choiceTagContent, spaces }
   @precedence { threadArrow, contentWord }
   @precedence { openTagContent, "]" }
+  @precedence { int, negationNotDivert }
+  @precedence { int, conditionMarker }
 }

@@ -1,1 +1,1 @@
-Script(Include(INCLUDE), ContentLine(Tag, Tag))
+Script(Include(INCLUDE), Include(INCLUDE), LineComment, AuthorWarning, AuthorWarning, LineComment, ContentLine(Tag, Tag))

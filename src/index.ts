@@ -26,6 +26,7 @@ export const InkLanguage = LRLanguage.define(
 
                                         // Keywords
                                         Include: t.keyword,
+                                        INCLUDE: t.keyword,
                                         END: t.keyword,
                                         DONE: t.keyword,
                                         VAR: t.keyword,
@@ -105,7 +106,8 @@ export const InkLanguage = LRLanguage.define(
                                         ExpressionPresence: t.compareOperator,
                                         ExpressionMod: t.arithmeticOperator,
                                         ExpressionAdd: t.arithmeticOperator,
-                                        ExpressionSubstract: t.arithmeticOperator,
+                                        ExpressionSubtract: t.arithmeticOperator,
+                                        ExpressionNegation: t.arithmeticOperator,
                                         ExpressionMultiply: t.arithmeticOperator,
                                         ExpressionDivide: t.arithmeticOperator,
                                         ExpressionNot: t.logicOperator,

@@ -250,6 +250,8 @@ ThreadLine[group="Operator"] { !keyword threadArrow DivertTarget }
 // Logic
 Name[group="Names"] { !parens identifier }
 
+subtractionSign { "-" }
+
 expression {
     binaryOperator[@isGroup=Operator] {
       ExpressionAndOr { expression !andOr andOrOp expression } |
@@ -257,13 +259,13 @@ expression {
       ExpressionPresence { expression !presence presenceOp expression } |
       ExpressionMod { expression !add ("%" | "mod") expression } |
       ExpressionAdd { expression !add "+" expression } |
-      ExpressionSubtract { expression !subtract "-" expression } |
+      ExpressionSubtract { expression !subtract subtractionSign expression } |
       ExpressionMultiply { expression !multiply "*" expression } |
       ExpressionDivide { expression !divide "/" expression }
     } |
     ExpressionParen { !parens "(" expression ")" } |
     ExpressionNot { (kw<"not"> | "!") expression } |
-    ExpressionNegation[group="Operator"] { negationNotDivert } |
+    ExpressionNegation[group="Operator"] { negationNotDivert expression } |
     FunctionCall |
     expressionVariableReference { !variableName Name } |
     expressionPathReference { !variableName Path } |

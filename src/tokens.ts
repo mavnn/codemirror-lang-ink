@@ -3,7 +3,7 @@ import { ExternalTokenizer } from "@lezer/lr"
 // @ts-ignore-next "The terms file is generated during the grammar build process"
 import { inlineConditionalOpen, inlineSequenceOpen, inlineDisplayVariableOpen, blockOpen, endOfKnotMarker, endOfStitchMarker, startOfChoiceMarker, notStartOfChoiceMarker } from "./generated/parser.terms"
 
-const pipe = 124, colon = 58, braceL = 123, braceR = 125, newLine = 10, equal = 61, space = 32, tab = 9, asterix = 42, plus = 43
+const pipe = 124, colon = 58, braceL = 123, braceR = 125, newLine = 10, equal = 61, space = 32, tab = 9, asterix = 42, plus = 43, exclaimation = 33, tilde = 126
 
 export const endOfKnot = new ExternalTokenizer((input, stack) => {
         let previous_index = -1
@@ -34,6 +34,11 @@ export const endOfKnot = new ExternalTokenizer((input, stack) => {
 export const checkBrace = new ExternalTokenizer((input) => {
         let ahead = 0
         let peeked = input.peek(0)
+        // Special case for sequence type specifiers
+        if (peeked === exclaimation || peeked === tilde) {
+                input.acceptToken(inlineSequenceOpen)
+                return
+        }
         let nestedOpeningCount = 0
         while (peeked !== -1) {
                 if (peeked === braceL) {
@@ -43,14 +48,14 @@ export const checkBrace = new ExternalTokenizer((input) => {
                 } else if (peeked === pipe) {
                         var count = 0
                         do {
-                          ahead += 1
-                          count++
+                                ahead += 1
+                                count++
                         } while (input.peek(ahead) === pipe)
                         if (count != 2) {
                                 input.acceptToken(inlineSequenceOpen)
                                 return
                         } else {
-                          peeked = input.peek(ahead)
+                                peeked = input.peek(ahead)
                         }
                 } else if (peeked === braceR) {
                         if (nestedOpeningCount === 0) {
@@ -61,7 +66,7 @@ export const checkBrace = new ExternalTokenizer((input) => {
                                 ahead++
                                 peeked = input.peek(ahead)
                         }
-                } else if (peeked === colon) {
+                } else if (peeked === colon && nestedOpeningCount === 0) {
                         ahead++
                         peeked = input.peek(ahead)
                         while (peeked !== -1) {

@@ -61,11 +61,10 @@ textLine {
 @skip { (spaces | BlockComment) }
 @context trackKnotName from "./context"
 
-glueLine { ~opening !content Glue (content* ((Glue? | Tag*) | (Tag* | Glue?)) Divert?) }
-nonGlueLine { ~opening !content (content+ (Tag* | Glue?) Divert?) }
-tagLine { ~opening !content Tag+ Glue? Divert? }
+plainLine { ~opening !content (content+ (Tag | Tag Glue)* Divert?) }
+tagLine { ~opening !content (Tag | Tag Glue)+ Divert? }
 divertLine { ~opening !content Divert }
-ContentLine[group="Text",@dynamicPrecedence=-1] { glueLine | nonGlueLine | tagLine | divertLine }
+ContentLine[group="Text",@dynamicPrecedence=-1] { plainLine | tagLine | divertLine }
 AuthorWarning[group="Comment"] { ~opening !keyword todo notEol+ }
 todo[@dynamicPrecedence=1] { @extend<contentWord, "TODO"> | @extend<contentWord, "TODO:"> }
 Include[group="Keyword"] { ~opening !keyword opener<"INCLUDE"> notEol+ LineComment? }
@@ -74,7 +73,7 @@ openBracketedGatherName[@dynamicPrecedence=1] { !parens @extend<contentWord, "("
 openWeaveBracket[@dynamicPrecedence=1] { !parens @extend<choiceContentWord, "["> }
 
 content {
-  contentWord | contentEscape | inline
+  Glue | contentWord | contentEscape | inline
 }
 
 // Knots and Stitches
@@ -95,7 +94,7 @@ KnotArguments[group="Operator"] { "(" commaSep<knotArgument> ")" }
 knotArgument { kw<"ref">? expression }
 StitchName[group="Names"] { !parens identifier }
 Stitch[group="Operator"] { ~opening stitchMarker StitchName KnotArguments? endOfLine+ lineSep<line> endOfStitchMarker }
-Gather[group="Operator"] { ~opening !keyword gatherMarker+ (gatherNamed | gatherUnnamed) }
+Gather[group="Operator"] { ~opening !keyword gatherMarker+ (gatherNamed | gatherUnnamed | VariableAssignment) }
 gatherNamed { BracketedGatherName textLine? }
 gatherUnnamed { textLine? }
 BracketedGatherName[group="Names"] { openBracketedGatherName Name ")" }
@@ -151,13 +150,13 @@ ExternalDeclaration[@dynamicPrecedence=1] {
 
 // Assignments
 VariableAssignment[group="Operator"] {
-  !keyword assignmentMarker (Return expression | Temp? Name (variableAssignValue | Adjust | IncDec) | FunctionCall)
+  !keyword assignmentMarker (Return expression? | Temp? Name (variableAssignValue | Adjust | IncDec) | FunctionCall)
 }
-Temp[group="Keyword"] {
-  "temp"
+Temp[group="Keyword", @dynamicPrecedence=1] {
+  @extend<identifier, "temp">
 }
-Return[group="Keyword"] {
-  "return"
+Return[group="Keyword", @dynamicPrecedence=1] {
+  @extend<identifier, "return">
 }
 variableAssignValue {
   "=" expression
@@ -178,7 +177,7 @@ RepeatingChoice[group="Operator"] {
   startOfChoiceMarker repeatingChoiceMarker choiceTail
 }
 choiceTail {
- Divert | (!parens BracketedChoiceName? (!condition ChoiceCondition)* endOfLine? choiceContentStart ChoiceTag* Divert?)
+ (!parens BracketedChoiceName? (!condition ChoiceCondition)* (Divert | (choiceContentStart ChoiceTag* Divert?)))
 }
 choiceContentStart {
   (PreweaveChoiceContent (WeaveBracket PostweaveChoiceContent?)?) | (WeaveBracket PostweaveChoiceContent?)
@@ -191,7 +190,7 @@ WeaveContent[group="Text"] { (choiceContentWord | inline)* }
 choiceContent {
   choiceContentWord | contentEscape
 }
-ChoiceCondition[group="Operator"] { "{" expression "}" }
+ChoiceCondition[group="Operator", @dynamicPrecedence=1] { "{" expression "}" endOfLine? }
 
 // Blocks
 @external tokens checkBrace from "./tokens" {
@@ -206,9 +205,10 @@ inline {
 }
 
 Conditional[group="Operator"] {
-   "{" ~bracket inlineConditionalOpen conditionMarker? expression ":" ((Divert | ThreadLine) | (ConditionalContent (Divert | ThreadLine)?)) "}"
+   "{" ~bracket inlineConditionalOpen conditionMarker? expression ":" conditionResult (Pipe conditionResult?)? "}"
 }
-ConditionalContent[group="Text"] { Glue? content+ }
+conditionResult { ((Divert | ThreadLine) | (ConditionalContent (Divert | ThreadLine)?)) }
+ConditionalContent[group="Text"] { content+ }
 BlockConditional[group="Operator"] {
   "{" ~bracket blockOpen conditionMarker? BlockConditionCase blockTail |
   "{" ~bracket endOfLine+ blockTail
@@ -219,20 +219,33 @@ InlineDisplayVariable[group="Operator"] {
 blockTail {
   (blockConditionCaseLine | blockLine endOfLine+)+ "}"
 }
-BlockConditionCase[group="Operator"] { expression ":" ContentLine? endOfLine+ }
+BlockConditionCase[group="Operator"] { expression ":" blockLine? endOfLine+ }
 blockConditionCaseLine { caseOpener BlockConditionCase }
 caseOpener[@dynamicPrecedence=1] { ~opener opener<"-"> }
 conditionalLine { !keyword BlockConditional }
 
 BlockSequence[group="Operator"] {
-  "{" ~bracket blockOpen blockSequenceKeyword ":" endOfLine+
+  "{" ~bracket blockOpen blockSequenceKeyword+ ":" endOfLine+
   lineSep<BlockSequenceItem | textLine>
   "}"
 }
 BlockSequenceItem[group="Operator"] { caseOpener textLine }
 
-blockSequenceKeyword {
-  kw<"stopping"> | kw<"shuffle"> | kw<"cycle"> | kw<"once">
+blockSequenceKeyword[@dynamicPrecedence=1] {
+   Cycle | Stopping | Once | Shuffle
+}
+
+Cycle {
+  @extend<identifier, "cycle">
+}
+Stopping {
+  @extend<identifier, "stopping">
+}
+Once {
+  @extend<identifier, "once">
+}
+Shuffle {
+  @extend<identifier, "shuffle">
 }
 
 InlineSequence[group="Operator"] {
@@ -317,11 +330,15 @@ DivertTarget[group="Names"] {
 }
 
 pathArgs {
-  "(" expression ")"
+  "(" commaSep<expression> ")"
+}
+
+pathSection {
+  identifier
 }
 
 Path {
-  dotSep<identifier> !parens pathArgs?
+  dotSep<pathSection> !parens pathArgs?
 }
 
 // Comments
@@ -367,8 +384,8 @@ endOfLine { LineComment | eol }
   comparisonOp { "==" | "<" "="? | ">" "="? | "!=" }
   presenceOp { "?" | "has" "nt"? | "!?" | "^" }
   contentEscape { "\\" _ }
-  contentChar { ![\n\r \t{}#\\|\(]  }
-  contentWord { "(" | contentChar+ }
+  contentChar { ![\n\r \t{}#\\|\(<]  }
+  contentWord { "(" | "<" ![>] | contentChar+ }
 
   choiceContentChar { ![\n\r \t{}#\\|[\](] }
   choiceContentWord { "(" | "[" | choiceContentChar+ }
@@ -386,7 +403,7 @@ endOfLine { LineComment | eol }
   float { @digit+ "." @digit* }
 
   identifierChar { (identifierStartChar | @digit | "_") }
-  identifierStartChar { @asciiLetter | $[\u0600-\u06FF\u0530-\u058F\u0400-\u04FF\u0370-\u03FF\u0590-\u05FF\u0100-\u017F\u0180-\u024F\u0080-\u00FF] }
+  identifierStartChar { @asciiLetter | "_" | $[\u0600-\u06FF\u0530-\u058F\u0400-\u04FF\u0370-\u03FF\u0590-\u05FF\u0100-\u017F\u0180-\u024F\u0080-\u00FF] }
   identifier { identifierStartChar identifierChar* }
 
   arrowToken { "->" "->"? }
@@ -407,7 +424,7 @@ endOfLine { LineComment | eol }
   @precedence { arrowToken, Glue, choiceContentWord }
   @precedence { arrowToken, openTagContent, spaces }
   @precedence { conditionMarker, arrowToken }
-  @precedence { "temp", "return", identifier }
+  @precedence { identifier }
   @precedence { assignmentMarker, contentWord }
   @precedence { SequenceTypeMarker, contentWord }
   @precedence { conditionMarker, contentWord }

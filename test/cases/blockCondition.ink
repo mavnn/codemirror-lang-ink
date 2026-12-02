@@ -34,3 +34,7 @@ Hello
     ~ bedroomLightState -= off
     ~ bedroomLightState += on
 }
+{ who :
+-   Me:     ~ return DiceCountMe 
+-   Them:   ~ return DiceCountThem 
+}

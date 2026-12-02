@@ -6,5 +6,7 @@ Script(
   ContentLine(InlineSequence(SequenceTypeMarker, SequenceContent,Pipe, SequenceContent,Pipe, SequenceContent,Pipe, SequenceContent,Pipe, SequenceContent(Divert(DivertArrow,DivertTarget(Path))))),
   ContentLine(Conditional(Name,ConditionalContent)),
   ContentLine(InlineDisplayVariable(ExpressionAdd(ExpressionMultiply(Int,Int),ExpressionMultiply(Int,Int)))),
-  ContentLine(InlineDisplayVariable(String))
+  ContentLine(InlineDisplayVariable(String)),
+  ContentLine(Conditional(ExpressionNot(not,Name),ConditionalContent,Pipe,ConditionalContent)),
+  ContentLine(InlineSequence(SequenceTypeMarker,SequenceContent(Conditional(Name,ConditionalContent,Pipe)),Pipe,SequenceContent,Pipe,SequenceContent))
 )

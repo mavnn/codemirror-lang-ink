@@ -4,5 +4,7 @@ Script(
   ContentLine(Divert(DivertArrow,DivertTarget(Path))),
   ContentLine(Divert(TunnelReturn)),
   ContentLine(Divert(DivertArrow, DivertTarget(Path), Divert(DivertArrow))),
-  ContentLine(Divert(DivertArrow,DivertTarget(Path(Name))))
+  ContentLine(Divert(DivertArrow,DivertTarget(Path(Name)))),
+  ContentLine(Divert(DivertArrow,DivertTarget(Path))),
+  ContentLine(Divert(DivertArrow,DivertTarget(Path)))
 )

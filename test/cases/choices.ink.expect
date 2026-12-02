@@ -13,5 +13,6 @@ Script(
   RepeatingChoice(ChoiceCondition(ExpressionAndOr(Name,Name)),WeaveBracket(WeaveContent)),
   RepeatingChoice(PreweaveChoiceContent(InlineSequence(SequenceContent,Pipe,SequenceContent)),WeaveBracket(WeaveContent)),
   RepeatingChoice(PreweaveChoiceContent(InlineDisplayVariable(Name)),WeaveBracket(WeaveContent)),
-  RepeatingChoice(ChoiceCondition(FunctionCall(Name)),WeaveBracket(WeaveContent))
+  RepeatingChoice(ChoiceCondition(FunctionCall(Name)),WeaveBracket(WeaveContent)),
+  RepeatingChoice(ChoiceCondition(ExpressionComparison(FunctionCall(Name,Int,Int),Int)),ChoiceCondition(ExpressionComparison(ExpressionAdd(Name,FunctionCall(Name,Name,Name)),ExpressionAdd(Name,Int))),Divert(DivertArrow)),ContentLine(Conditional(Name,ConditionalContent))
 )

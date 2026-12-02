@@ -15,3 +15,8 @@
 + + \ {Bed | Sofa} [ Comfy ]
 + + \ {IsBed()} [ Comfy ]
 + + {IsBed()} [ Comfy ]
+    +   { RANDOM(1, 3) == 1 } 
+        { DiceCountThem + countValuesIn(valueOfLastBet, whatDiceDoWeThinkYouHave) <= countOfLastBet + 1 }
+        -> 
+        {DEBUG_AI_DECISIONS: [ we're raising you ]  }
+

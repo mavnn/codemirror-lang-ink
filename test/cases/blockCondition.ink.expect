@@ -24,5 +24,6 @@ Script(
   BlockConditional(LineComment,
   BlockConditionCase(ExpressionComparison(Name,Name)),
   ContentLine(Divert(TunnelReturn))),
-  BlockConditional(BlockConditionCase(ExpressionPresence(Name,Name)),ContentLine(Glue),VariableAssignment(Name,Adjust(Name)),VariableAssignment(Name,Adjust(Name)),"-",BlockConditionCase(Name),ContentLine(Conditional(ExpressionPresence(Name,Name),ConditionalContent(Glue)),Conditional(ExpressionPresence(Name,Name),ConditionalContent(Glue))),VariableAssignment(Name,Adjust(Name)),VariableAssignment(Name,Adjust(Name)))
+  BlockConditional(BlockConditionCase(ExpressionPresence(Name,Name)),ContentLine(Glue),VariableAssignment(Name,Adjust(Name)),VariableAssignment(Name,Adjust(Name)),"-",BlockConditionCase(Name),ContentLine(Conditional(ExpressionPresence(Name,Name),ConditionalContent(Glue)),Conditional(ExpressionPresence(Name,Name),ConditionalContent(Glue))),VariableAssignment(Name,Adjust(Name)),VariableAssignment(Name,Adjust(Name))),
+  BlockConditional(BlockConditionCase(Name),"-",BlockConditionCase(Name,VariableAssignment(Return,Name)),"-",BlockConditionCase(Name,VariableAssignment(Return,Name)))
 )
